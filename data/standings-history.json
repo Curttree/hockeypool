@@ -2012,6 +2012,39 @@
           "score": 301
         }
       ]
+    },
+    {
+      "date": "2026-11-28",
+      "standings": [
+        {
+          "team": "Rick",
+          "score": 467
+        },
+        {
+          "team": "Curtis",
+          "score": 451
+        },
+        {
+          "team": "Hannah",
+          "score": 378
+        },
+        {
+          "team": "Jordan",
+          "score": 369
+        },
+        {
+          "team": "Anmol",
+          "score": 349
+        },
+        {
+          "team": "Gayle",
+          "score": 326
+        },
+        {
+          "team": "Luke",
+          "score": 309
+        }
+      ]
     }
   ]
 }

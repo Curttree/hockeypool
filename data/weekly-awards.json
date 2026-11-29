@@ -858,6 +858,114 @@
           "pointsOut": 0
         }
       }
+    },
+    {
+      "week": 9,
+      "weekStart": "2026-11-22",
+      "weekEnd": "2026-11-28",
+      "awards": {
+        "teamOfWeek": {
+          "teams": [
+            "Rick",
+            "Curtis"
+          ],
+          "points": 45,
+          "next": [
+            {
+              "team": "Anmol",
+              "points": 44
+            },
+            {
+              "team": "Hannah",
+              "points": 41
+            }
+          ]
+        },
+        "playerOfWeek": {
+          "winners": [
+            {
+              "player": "Kyle Connor",
+              "team": "Anmol",
+              "id": 8478398
+            }
+          ],
+          "points": 8,
+          "goals": 3,
+          "assists": 5,
+          "next": [
+            {
+              "player": "Brock Nelson",
+              "team": "Jordan",
+              "value": 7
+            },
+            {
+              "player": "Evan Bouchard",
+              "team": "Hannah",
+              "value": 7
+            }
+          ]
+        },
+        "bargainBin": {
+          "winners": [
+            {
+              "player": "Ivan Miroshnichenko",
+              "team": "Gayle",
+              "id": 8483491
+            }
+          ],
+          "points": 3,
+          "cost": 3,
+          "next": [
+            {
+              "player": "William Karlsson",
+              "team": "Curtis",
+              "value": 4
+            },
+            {
+              "player": "Tyler Seguin",
+              "team": "Anmol",
+              "value": 3
+            }
+          ]
+        },
+        "capAnchor": {
+          "winners": [
+            {
+              "player": "William Nylander",
+              "team": "Curtis",
+              "id": 8477939
+            },
+            {
+              "player": "William Nylander",
+              "team": "Hannah",
+              "id": 8477939
+            },
+            {
+              "player": "William Nylander",
+              "team": "Gayle",
+              "id": 8477939
+            },
+            {
+              "player": "William Nylander",
+              "team": "Rick",
+              "id": 8477939
+            }
+          ],
+          "points": 0,
+          "cost": 79,
+          "games": 3
+        },
+        "tradeOfWeek": {
+          "team": "Jordan",
+          "date": "2026-11-24",
+          "playerIn": "Filip Forsberg",
+          "idIn": 8476887,
+          "playerOut": "Connor Bedard",
+          "idOut": 8484144,
+          "pointsIn": 4,
+          "pointsOut": 0
+        }
+      }
     }
   ]
 }
