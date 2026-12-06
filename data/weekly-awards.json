@@ -966,6 +966,118 @@
           "pointsOut": 0
         }
       }
+    },
+    {
+      "week": 10,
+      "weekStart": "2026-11-29",
+      "weekEnd": "2026-12-05",
+      "awards": {
+        "teamOfWeek": {
+          "teams": [
+            "Rick"
+          ],
+          "points": 47,
+          "next": [
+            {
+              "team": "Curtis",
+              "points": 39
+            },
+            {
+              "team": "Hannah",
+              "points": 39
+            }
+          ]
+        },
+        "playerOfWeek": {
+          "winners": [
+            {
+              "player": "Jack Hughes",
+              "team": "Curtis",
+              "id": 8481559
+            },
+            {
+              "player": "Jack Hughes",
+              "team": "Anmol",
+              "id": 8481559
+            },
+            {
+              "player": "Jack Hughes",
+              "team": "Hannah",
+              "id": 8481559
+            },
+            {
+              "player": "Jack Hughes",
+              "team": "Rick",
+              "id": 8481559
+            }
+          ],
+          "points": 7,
+          "goals": 3,
+          "assists": 4,
+          "next": [
+            {
+              "player": "Mikko Rantanen",
+              "team": "Curtis",
+              "value": 6
+            },
+            {
+              "player": "J.T. Miller",
+              "team": "Hannah",
+              "value": 6
+            }
+          ]
+        },
+        "bargainBin": {
+          "winners": [
+            {
+              "player": "Ilya Protas",
+              "team": "Rick",
+              "id": 8484999
+            }
+          ],
+          "points": 4,
+          "cost": 4,
+          "next": [
+            {
+              "player": "Anton Frondell",
+              "team": "Curtis",
+              "value": 3
+            },
+            {
+              "player": "Wyatt Kaiser",
+              "team": "Jordan",
+              "value": 3
+            }
+          ]
+        },
+        "capAnchor": {
+          "winners": [
+            {
+              "player": "William Nylander",
+              "team": "Curtis",
+              "id": 8477939
+            },
+            {
+              "player": "William Nylander",
+              "team": "Hannah",
+              "id": 8477939
+            },
+            {
+              "player": "William Nylander",
+              "team": "Gayle",
+              "id": 8477939
+            },
+            {
+              "player": "William Nylander",
+              "team": "Rick",
+              "id": 8477939
+            }
+          ],
+          "points": 0,
+          "cost": 79,
+          "games": 3
+        }
+      }
     }
   ]
 }
