@@ -125,7 +125,8 @@ const TEAMS_BY_SEASON = {
         logo: "images/luke.png",
         players:["Connor McDavid", "Nikita Kucherov", "Nathan MacKinnon", "Connor Bedard", "Sidney Crosby", "Alex Ovechkin", "Brad Marchand",
         "Luke Hughes", "Marco Rossi", "Ridly Greig", "Justin Brazeau", "Cole Perfetti", "Bobby Brink", "David Perron",
-        "Jaden Schwartz", "Jonatan Berggren", "Matvei Gridin", "Pierre-Luc Dubois", "Ryan Ufko", "Porter Martone"]
+        "Jaden Schwartz", "Jonatan Berggren", "Matvei Gridin", "Pierre-Luc Dubois", "Ryan Ufko", "Porter Martone",
+        "Leon Draisaitl", "Mark Scheifele"]
     },
     {
         name: "Rick",
@@ -220,6 +221,22 @@ const TEAMS_BY_SEASON = {
         date: "2026-11-24",
         playerOut: { name: "Oskar Sundqvist", points: 0, goals: 0, assists: 0 },
         playerIn: { name: "Phillip Danault", points: 9, goals: 3, assists: 6 },
+      },
+      // Luke sends Nathan MacKinnon out for Leon Draisaitl (season totals at
+      // the time of the trade, 2026-12-07).
+      {
+        team: "Luke",
+        date: "2026-12-07",
+        playerOut: { name: "Nathan MacKinnon", points: 30, goals: 10, assists: 20 },
+        playerIn: { name: "Leon Draisaitl", points: 56, goals: 28, assists: 28 },
+      },
+      // Luke sends Connor Bedard out for Mark Scheifele (season totals at the
+      // time of the trade, 2026-12-07).
+      {
+        team: "Luke",
+        date: "2026-12-07",
+        playerOut: { name: "Connor Bedard", points: 18, goals: 7, assists: 11 },
+        playerIn: { name: "Mark Scheifele", points: 37, goals: 10, assists: 27 },
       },
     ],
     tradeDeadline: "2027-03-01T15:00:00-05:00",
