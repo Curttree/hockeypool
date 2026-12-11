@@ -2344,35 +2344,68 @@
       ]
     },
     {
+      "date": "2026-12-09",
+      "standings": [
+        {
+          "team": "Rick",
+          "score": 542
+        },
+        {
+          "team": "Curtis",
+          "score": 517
+        },
+        {
+          "team": "Hannah",
+          "score": 439
+        },
+        {
+          "team": "Jordan",
+          "score": 427
+        },
+        {
+          "team": "Anmol",
+          "score": 398
+        },
+        {
+          "team": "Gayle",
+          "score": 360
+        },
+        {
+          "team": "Luke",
+          "score": 357
+        }
+      ]
+    },
+    {
       "date": "2026-12-10",
       "standings": [
         {
           "team": "Rick",
-          "score": 544
+          "score": 545
         },
         {
           "team": "Curtis",
-          "score": 522
+          "score": 524
         },
         {
           "team": "Hannah",
-          "score": 446
+          "score": 450
         },
         {
           "team": "Jordan",
-          "score": 432
+          "score": 434
         },
         {
           "team": "Anmol",
-          "score": 400
-        },
-        {
-          "team": "Gayle",
-          "score": 363
+          "score": 404
         },
         {
           "team": "Luke",
-          "score": 363
+          "score": 368
+        },
+        {
+          "team": "Gayle",
+          "score": 365
         }
       ]
     }

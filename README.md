@@ -138,10 +138,17 @@ Standings" → "Run workflow", useful for testing). Rather than
 reimplementing the scoring rules (trades, injuries, disambiguation) a
 second time, the workflow loads the *real* deployed Standings page with
 a headless browser (`.github/scripts/snapshot-standings.mjs`, via
-Playwright) and reads the rendered numbers straight out of the page —
-so there's only ever one place the scoring logic lives. It then commits
-the updated JSON file back to the repo, which GitHub Pages picks up and
-redeploys automatically like any other push.
+Playwright) and runs the site's own scoring in it — so there's only ever
+one place the scoring logic lives. GitHub starts the scheduled run at an
+unpredictable time, sometimes in the middle of the evening's games, so a
+snapshot isn't "what the page shows now": it's the standings through the
+last night that's over (`lastNightDate` in `common.js`), with any game still
+under way taken back out (`rosterThrough`), tagged with that night. (It used
+to be tagged with the UTC date minus one, so a run at 8pm marked the night
+being played as complete and the Standings page's "Tonight" column
+disappeared mid-games.) It then commits the updated JSON file back to the
+repo, which GitHub Pages picks up and redeploys automatically like any
+other push.
 
 No action needed from you day-to-day — this just runs in the
 background. A season needs at least two days of snapshots before the

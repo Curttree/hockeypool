@@ -1,9 +1,14 @@
-// Loads the real, live Standings page with a headless browser and reads
-// the rendered numbers straight out of the DOM — rather than
-// reimplementing the scoring rules (trades, injuries, name
-// disambiguation) a second time in Node. That logic already lives in
-// teams.js/standings.js and runs for real when the page loads; this
-// just runs it once a day and records the result.
+// Loads the real, live Standings page with a headless browser and runs the
+// site's own scoring in it — rather than reimplementing the scoring rules
+// (trades, injuries, name disambiguation) a second time in Node. That logic
+// already lives in teams.js/standings.js; this just runs it once a day and
+// records the result.
+//
+// GitHub starts the scheduled run at an unpredictable time — sometimes in the
+// middle of the evening's games — so a snapshot is not "what the page shows
+// now". It's the standings through the last night that's over (the site's own
+// lastNightDate, in common.js), with anything a game still under way has added
+// taken back out (rosterThrough), and it's tagged with that night.
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { dirname } from "path";
@@ -27,13 +32,6 @@ const AWARDS_PATH = "../../data/weekly-awards.json";
 const INJURIES_PATH = "../../data/injury-history.json";
 const INJURIES_KEEP = 14;
 
-// This runs early morning (see the workflow's cron), capturing the result
-// of the previous day's games — so the snapshot is tagged with yesterday's
-// date, not the date the action happens to be running on.
-const runTime = new Date();
-runTime.setUTCDate(runTime.getUTCDate() - 1);
-const snapshotDate = runTime.toISOString().slice(0, 10);
-
 async function captureSnapshot() {
   const browser = await chromium.launch();
   try {
@@ -42,20 +40,25 @@ async function captureSnapshot() {
     await page.waitForSelector("#standings-table:not([hidden])", { timeout: 45000 });
 
     const season = await page.$eval("#season", (el) => el.value);
-    const standings = await page.$$eval("#standings-table tbody tr", (rows) =>
-      rows.map((tr) => ({
-        team: tr.querySelector("td.team-name a").textContent.trim(),
-        score: parseInt(tr.querySelector("td.score").textContent.replace(/,/g, ""), 10),
-      }))
-    );
 
-    // Reuses the page's own roster fetch (common.js) rather than calling
-    // the API separately. Players with 0 points are left out — a missing
-    // id just means 0.
-    const playerPoints = await page.evaluate(async (s) => {
-      const roster = await fetchAllPlayersForSeason(s);
-      return Object.fromEntries(roster.filter((p) => p.points > 0).map((p) => [p.playerId, p.points]));
-    }, season);
+    // The night this snapshot is for: the last one that's over. A run at 8pm
+    // is for the night before, not the one whose games are on.
+    const snapshotDate = await page.evaluate(() => lastNightDate());
+
+    // Each team's score and every skater's points through that night, from the
+    // page's own roster fetch (common.js) and scoring (standings.js). Players
+    // with 0 points are left out — a missing id just means 0.
+    const { standings, playerPoints } = await page.evaluate(async ({ s, night }) => {
+      const [roster, previousRoster] = await Promise.all([
+        fetchAllPlayersForSeason(s),
+        fetchAllPlayersForSeason(previousSeasonId(s)).catch(() => []),
+      ]);
+      const through = rosterThrough(roster, night);
+      return {
+        standings: computeStandings(s, getTeamsForSeason(s), through, previousRoster).map((t) => ({ team: t.name, score: t.score })),
+        playerPoints: Object.fromEntries(through.filter((p) => p.points > 0).map((p) => [p.playerId, p.points])),
+      };
+    }, { s: season, night: snapshotDate });
 
     // Today's injury report, narrowed to the pool's players. ESPN being down
     // gives an empty report — treated as "no report", not "nobody's hurt".
@@ -109,7 +112,7 @@ async function captureSnapshot() {
       }
     }
 
-    return { season, standings, playerPoints, injuries, weekAwards };
+    return { season, snapshotDate, standings, playerPoints, injuries, weekAwards };
   } finally {
     await browser.close();
   }
@@ -135,7 +138,7 @@ function upsertByDate(entries, entry) {
   entries.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-const { season, standings, playerPoints, injuries, weekAwards } = await captureSnapshot();
+const { season, snapshotDate, standings, playerPoints, injuries, weekAwards } = await captureSnapshot();
 if (!standings.length) {
   throw new Error("Scraped zero teams from the standings table — page likely didn't render as expected.");
 }
