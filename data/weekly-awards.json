@@ -1078,6 +1078,108 @@
           "games": 3
         }
       }
+    },
+    {
+      "week": 11,
+      "weekStart": "2026-12-06",
+      "weekEnd": "2026-12-12",
+      "awards": {
+        "teamOfWeek": {
+          "teams": [
+            "Curtis"
+          ],
+          "points": 48,
+          "next": [
+            {
+              "team": "Hannah",
+              "points": 47
+            },
+            {
+              "team": "Luke",
+              "points": 45
+            }
+          ]
+        },
+        "biggestMover": {
+          "gain": 1,
+          "teams": [
+            {
+              "team": "Luke",
+              "from": 7,
+              "to": 6
+            }
+          ]
+        },
+        "playerOfWeek": {
+          "winners": [
+            {
+              "player": "Luke Hughes",
+              "team": "Luke",
+              "id": 8482684
+            }
+          ],
+          "points": 8,
+          "goals": 4,
+          "assists": 4,
+          "next": [
+            {
+              "player": "Connor McDavid",
+              "team": "Curtis",
+              "value": 7
+            },
+            {
+              "player": "Nick Suzuki",
+              "team": "Anmol",
+              "value": 7
+            }
+          ]
+        },
+        "bargainBin": {
+          "winners": [
+            {
+              "player": "Luke Hughes",
+              "team": "Luke",
+              "id": 8482684
+            }
+          ],
+          "points": 8,
+          "cost": 35,
+          "next": [
+            {
+              "player": "Bobby Brink",
+              "team": "Luke",
+              "value": 4
+            },
+            {
+              "player": "Cole Perfetti",
+              "team": "Hannah",
+              "value": 4
+            }
+          ]
+        },
+        "capAnchor": {
+          "winners": [
+            {
+              "player": "Miro Heiskanen",
+              "team": "Gayle",
+              "id": 8480036
+            }
+          ],
+          "points": 0,
+          "cost": 63,
+          "games": 2
+        },
+        "tradeOfWeek": {
+          "team": "Luke",
+          "date": "2026-12-07",
+          "playerIn": "Mark Scheifele",
+          "idIn": 8476460,
+          "playerOut": "Connor Bedard",
+          "idOut": 8484144,
+          "pointsIn": 4,
+          "pointsOut": 0
+        }
+      }
     }
   ]
 }
