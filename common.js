@@ -703,6 +703,29 @@ function rosterThrough(roster, throughDate) {
   });
 }
 
+// Scores only go up, apart from the odd point the NHL takes back when it
+// re-scores a play. A team falling by more than this between two readings is
+// the data being wrong (the NHL changing its API, a partial response…), not
+// hockey — so the page and the nightly snapshot hold the update back.
+const SCORE_DROP_LIMIT = 10;
+
+// { team|name, score } rows as a Map of team -> score.
+function scoresByTeam(rows) {
+  return new Map((rows || []).map((t) => [t.name ?? t.team, t.score]));
+}
+
+// The teams that fell by more than `limit` points from `before` to `after`
+// (both Maps from scoresByTeam), biggest fall first.
+function findScoreDrops(before, after, limit = SCORE_DROP_LIMIT) {
+  const drops = [];
+  if (!before) return drops;
+  after.forEach((score, team) => {
+    const was = before.get(team);
+    if (was !== undefined && was - score > limit) drops.push({ team, before: was, after: score, drop: was - score });
+  });
+  return drops.sort((a, b) => b.drop - a.drop);
+}
+
 // Same idea for a logo the NHL supplies as a { light, dark } pair of URLs —
 // e.g. a TV network's `logoUrls` on a game's tvBroadcasts entry.
 function themedLogoUrl(logoUrls) {

@@ -146,24 +146,31 @@ if (!standings.length) {
 const history = loadJson(DATA_PATH);
 if (!history[season]) history[season] = [];
 
-// Scores only go up, give or take a stat correction. A big drop means the
-// page scored from a broken roster — in December 2026 the NHL's stats API
-// started refusing the Worker's queries, the site added the live nights to
-// an empty roster, and every team came out near 0. Better no snapshot than
-// a wrong one saved into the history, the Last Night column and the awards.
-const MAX_SCORE_DROP = 5;
+// A team falling well below the previous snapshot is bad data from the NHL,
+// not hockey (scores only go up, bar the odd re-scored point) — save nothing
+// and fail the run, so GitHub flags it and the last good snapshot stays. Set
+// ALLOW_SCORE_DROP=1 (the workflow's "allow_score_drop" input) once a drop
+// has been checked and is real.
+// (In December 2026 the NHL's stats API started refusing the Worker's queries,
+// the site added the live nights to an empty roster, and every team came out
+// near 0 — better no snapshot than a wrong one in the history, the Last Night
+// column and the awards.)
+const SCORE_DROP_LIMIT = 10;
 const previous = history[season].filter((e) => e.date < snapshotDate).pop();
-if (previous) {
+if (previous && !process.env.ALLOW_SCORE_DROP) {
+  const was = new Map(previous.standings.map((t) => [t.team, t.score]));
   const drops = standings
-    .map((t) => ({ team: t.team, was: (previous.standings.find((p) => p.team === t.team) || {}).score, now: t.score }))
-    .filter((t) => t.was !== undefined && t.was - t.now > MAX_SCORE_DROP);
+    .filter((t) => was.has(t.team) && was.get(t.team) - t.score > SCORE_DROP_LIMIT)
+    .map((t) => `${t.team}: ${was.get(t.team)} (${previous.date}) -> ${t.score} (${snapshotDate})`);
   if (drops.length) {
     throw new Error(
-      `Refusing to save the ${snapshotDate} snapshot: scores fell since ${previous.date} — ` +
-      drops.map((t) => `${t.team} ${t.was} → ${t.now}`).join(", ")
+      `Not saving the ${snapshotDate} snapshot: ${drops.length} team(s) fell by more than ${SCORE_DROP_LIMIT} points, ` +
+      `which points to bad data from the NHL.\n  ${drops.join("\n  ")}\n` +
+      "If the drop is real, re-run the workflow with allow_score_drop ticked."
     );
   }
 }
+
 upsertByDate(history[season], { date: snapshotDate, standings });
 saveJson(DATA_PATH, history);
 

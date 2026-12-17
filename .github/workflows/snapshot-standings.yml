@@ -10,7 +10,12 @@ on:
     # Off the top of the hour, which GitHub says is its busiest. Note that
     # editing this file while a late run is still pending can drop that run.
     - cron: "23 8 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      allow_score_drop:
+        description: "Save the snapshot even if a team's total fell by more than 10 points (only after checking the drop is real)"
+        type: boolean
+        default: false
 
 concurrency:
   group: snapshot-standings
@@ -63,6 +68,8 @@ jobs:
 
       - name: Capture standings snapshot
         working-directory: .github/scripts
+        env:
+          ALLOW_SCORE_DROP: ${{ inputs.allow_score_drop && '1' || '' }}
         run: node snapshot-standings.mjs
 
       # The Projected chart range follows the real NHL schedule (games get

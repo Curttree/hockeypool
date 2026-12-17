@@ -300,6 +300,25 @@ anything, so a few things keep the wait short:
   Performance panel too. Worth checking on a game night to see which stage
   dominates.
 
+## Bad-data guard
+
+The NHL's APIs are undocumented and have no changelog, so a change shows up
+as wrong numbers rather than a notice (the 100-row cap was one). Scores only
+go up, apart from the odd point the NHL takes back, so a team falling by more
+than `SCORE_DROP_LIMIT` (10, in `common.js`) is treated as bad data:
+
+- **Standings page**: the new totals are compared with the last good ones
+  (this page view, else this browser's last visit, else the latest snapshot).
+  On a drop, nothing is updated — the table keeps the last good numbers, a
+  warning explains which team fell and by how much, the console logs the
+  details, and the next poll tries again. "Show them anyway" accepts the new
+  numbers if they're real.
+- **Chart**: a live "today" point that falls below the last saved day is left
+  off.
+- **Snapshot job**: compares with the previous snapshot and, on a drop, saves
+  nothing and fails the run (so GitHub flags it). Once the drop is checked and
+  is real, run the workflow by hand with **allow_score_drop** ticked.
+
 ## Architecture notes
 
 - **100-row cap**: the NHL's stats API answers at most 100 rows a request, 

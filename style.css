@@ -458,6 +458,26 @@ main {
   color: var(--muted);
 }
 
+/* The Standings page's "numbers look wrong, update held back" notice. */
+.data-warning {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--warn, #d9a21b);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warn, #d9a21b) 14%, transparent);
+  font-size: 0.9rem;
+}
+
+.data-warning .link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Applied only while an element still shows its initial "Loading…" text —
    removed by the page's own JS as soon as that's replaced by real
    content, an error, or an empty-state message. */

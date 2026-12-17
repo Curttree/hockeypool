@@ -782,7 +782,11 @@ async function renderChart(season) {
   if (isCurrentSeason && !allEntries.some((e) => e.date === todayDateString())) {
     const liveEntry = await fetchLiveEntry(season).catch(() => null);
     if (myToken !== renderToken) return; // a newer render call already took over
-    if (liveEntry) {
+    // A live point that falls well below the last saved day is bad data
+    // (see findScoreDrops) — the chart just leaves it off.
+    const lastSaved = allEntries[allEntries.length - 1];
+    const suspect = liveEntry && lastSaved && findScoreDrops(scoresByTeam(lastSaved.standings), scoresByTeam(liveEntry.standings)).length;
+    if (liveEntry && !suspect) {
       allEntries.push(liveEntry);
       allEntries.sort((a, b) => a.date.localeCompare(b.date));
     }

@@ -920,6 +920,49 @@ async function paintInstant(season, isStale) {
   return true;
 }
 
+// ---- Suspicious updates --------------------------------------------------------
+// A team's total falling by more than SCORE_DROP_LIMIT (common.js) means the
+// NHL's data came back wrong, so the update is held back: the table keeps the
+// last good numbers and a warning says why. The next poll tries again, and
+// "Show them anyway" accepts the new numbers if they turn out to be right
+// (a correction, a trade fixed in teams.js).
+const warningEl = document.getElementById("standings-warning");
+const lastGoodScores = new Map(); // season -> Map(team -> score), this page view
+let acceptDrops = false;
+
+// What the new numbers are checked against: the last good ones, from this page
+// view or the last visit — or on a first visit the latest daily snapshot.
+async function trustedScores(season) {
+  if (lastGoodScores.has(season)) return lastGoodScores.get(season);
+  const saved = loadLastStandings(season);
+  if (saved) return scoresByTeam(saved);
+  try {
+    const snapshot = await snapshotStandings(season);
+    return snapshot ? scoresByTeam(snapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
+function showDropWarning(drops) {
+  console.warn("Standings update held back — scores dropped:", drops);
+  const worst = drops[0];
+  const which = drops.length > 1 ? `${drops.length} teams' totals` : `${worst.team}'s total`;
+  warningEl.textContent =
+    `⚠️ The latest NHL numbers look wrong — ${which} would fall (${worst.team}: ${worst.before} → ${worst.after}) — ` +
+    "so the standings weren't updated. Showing the last good ones. ";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "link-button";
+  button.textContent = "Show them anyway";
+  button.addEventListener("click", () => {
+    acceptDrops = true;
+    loadAndRender(false);
+  });
+  warningEl.append(button);
+  warningEl.hidden = false;
+}
+
 async function loadAndRender(isInitialLoad) {
   // ?preview-fx: after the first render, the table shows made-up data —
   // don't let a background poll overwrite it with real data.
@@ -931,6 +974,7 @@ async function loadAndRender(isInitialLoad) {
     previousScores = null; // a fresh load or season switch shouldn't flash anything
     previousPlayerStats = null;
     previousRanks = null;
+    warningEl.hidden = true;
   }
 
   let freshDone = false;
@@ -951,6 +995,16 @@ async function loadAndRender(isInitialLoad) {
     // ?preview-fx's made-up update has no per-night data to show.
     const tonightDate = previewMode ? null : await tonightDateFor(currentSeason, roster);
     const standings = computeStandings(currentSeason, getTeamsForSeason(currentSeason), roster, previousRoster, tonightDate);
+    const drops = previewMode || acceptDrops ? [] : findScoreDrops(await trustedScores(currentSeason), scoresByTeam(standings));
+    acceptDrops = false;
+    if (drops.length) {
+      // Whatever is on screen (the last good numbers) stays.
+      stopTonightLoading();
+      showDropWarning(drops);
+      return;
+    }
+    warningEl.hidden = true;
+    lastGoodScores.set(currentSeason, scoresByTeam(standings));
     freshDone = true;
     tonightLoading = false;
     markTiming("standings:computed");
