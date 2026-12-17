@@ -145,6 +145,25 @@ if (!standings.length) {
 
 const history = loadJson(DATA_PATH);
 if (!history[season]) history[season] = [];
+
+// Scores only go up, give or take a stat correction. A big drop means the
+// page scored from a broken roster — in December 2026 the NHL's stats API
+// started refusing the Worker's queries, the site added the live nights to
+// an empty roster, and every team came out near 0. Better no snapshot than
+// a wrong one saved into the history, the Last Night column and the awards.
+const MAX_SCORE_DROP = 5;
+const previous = history[season].filter((e) => e.date < snapshotDate).pop();
+if (previous) {
+  const drops = standings
+    .map((t) => ({ team: t.team, was: (previous.standings.find((p) => p.team === t.team) || {}).score, now: t.score }))
+    .filter((t) => t.was !== undefined && t.was - t.now > MAX_SCORE_DROP);
+  if (drops.length) {
+    throw new Error(
+      `Refusing to save the ${snapshotDate} snapshot: scores fell since ${previous.date} — ` +
+      drops.map((t) => `${t.team} ${t.was} → ${t.now}`).join(", ")
+    );
+  }
+}
 upsertByDate(history[season], { date: snapshotDate, standings });
 saveJson(DATA_PATH, history);
 

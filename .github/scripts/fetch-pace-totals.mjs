@@ -8,7 +8,7 @@
 // hadn't finished catching up on the day before it the first time.
 // Built-in fetch only — no dependencies.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
-import { fetchAllSkaters } from "./nhl-skaters.mjs";
+import { fetchAllSkaters, beforeQuery } from "./nhl-skaters.mjs";
 
 const DATA_PATH = "../../data/pace-totals.json";
 
@@ -42,7 +42,7 @@ export function seasonInProgress(now = new Date()) {
 
 // playerId -> [points, gamesPlayed] for games before `date`.
 async function fetchTotalsBefore(season, date) {
-  const { rows } = await fetchAllSkaters({ cayenneExp: `gameTypeId=2 and seasonId=${season} and gameDate<"${date}"` });
+  const { rows } = await fetchAllSkaters(beforeQuery(season, date));
   return Object.fromEntries(rows.map((p) => [p.playerId, [p.points, p.gamesPlayed]]));
 }
 

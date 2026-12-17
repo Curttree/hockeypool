@@ -63,48 +63,134 @@ function lastCompletedSeasonId() {
   return `${start}${end}`;
 }
 
-async function fetchPlayers({ season, limit, start, search, maxPoints, before, sortProp, sortDir }) {
-  let cayenneExp = `gameTypeId=2 and seasonId=${season}`;
+// Since December 2026 the NHL's stats API only answers the query shapes
+// NHL.com itself sends, and says "400 Unsupported request (<WHAT>)" to
+// anything else. What it takes (checked 2026-12-17):
+//   - a season only as a range, in this order:
+//     `gameTypeId=2 and seasonId<=S and seasonId>=S` (not `seasonId=S`);
+//   - every one of isAggregate, isGame, sort, start, limit, factCayenneExp;
+//   - at least two sort clauses, and not on skaterFullName/lastName;
+//   - no `points<=N`, and no gameDate clause alongside a season;
+//   - "games before a date" only as NHL.com's date-range report:
+//     isAggregate=true&isGame=true with
+//     `gameDate<="<last day> 23:59:59" and gameDate>="<first day>" and gameTypeId=2`
+//     — per-player totals over the range, which match the season report
+//     exactly once the range covers the whole season so far.
+const NHL_PAGE_SIZE = 100; // the API's cap on rows per request
 
-  if (search) {
-    // Strip quotes/backslashes so user input can't break out of the
-    // NHL API's cayenneExp query string.
-    const safeSearch = search.replace(/["\\]/g, "");
-    cayenneExp += ` and skaterFullName likeIgnoreCase "%${safeSearch}%"`;
-  }
-  if (maxPoints !== null) {
-    cayenneExp += ` and points<=${maxPoints}`;
-  }
-  if (before) {
-    // Only games before this date (already validated as YYYY-MM-DD) —
-    // the site adds anything from this date on from /api/live instead.
-    cayenneExp += ` and gameDate<"${before}"`;
-  }
+function seasonClause(season) {
+  return `gameTypeId=2 and seasonId<=${season} and seasonId>=${season}`;
+}
 
-  const sortProperty = SORT_FIELDS[sortProp] || "points";
-  const sortDirection = sortDir === "ASC" ? "ASC" : "DESC";
-  const sortClauses = [{ property: sortProperty, direction: sortDirection }];
-  if (sortProperty !== "points") {
-    sortClauses.push({ property: "points", direction: "DESC" });
-  }
-  // A key no two players share, last, so the pages a client asks for one at a
-  // time (the NHL caps a request at 100 rows) can never overlap or leave gaps.
-  sortClauses.push({ property: "playerId", direction: "ASC" });
+// Totals from every regular-season game before `before` (YYYY-MM-DD): the
+// date-range report from July 1 of the season's first year (well before
+// any opener) to the day before.
+function beforeClause(season, before) {
+  const lastDay = new Date(Date.parse(`${before}T12:00:00Z`) - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return `gameDate<="${lastDay} 23:59:59" and gameDate>="${String(season).slice(0, 4)}-07-01" and gameTypeId=2`;
+}
 
+// One page straight from the NHL. A refused request throws (so it's a 502
+// and never cached) — it used to come back as an empty roster with a 200,
+// which the site scored as everyone having 0 points.
+async function fetchNhlPage({ cayenneExp, aggregate, sortClauses, start, limit }) {
   const params = new URLSearchParams({
-    isAggregate: "false",
-    isGame: "false",
+    isAggregate: aggregate ? "true" : "false",
+    isGame: aggregate ? "true" : "false",
     sort: JSON.stringify(sortClauses),
     start: String(start),
     limit: String(limit),
     factCayenneExp: "gamesPlayed>=1",
     cayenneExp,
   });
-
   const res = await fetch(`${NHL_API_BASE}?${params}`, {
     headers: { "User-Agent": "Mozilla/5.0" },
   });
-  return res.json();
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !Array.isArray(body.data)) {
+    throw new Error(`stats API returned ${res.status}${body.message ? ` (${body.message})` : ""}`);
+  }
+  return { data: body.data, total: body.total || 0 };
+}
+
+const byPoints = [
+  { property: "points", direction: "DESC" },
+  { property: "gamesPlayed", direction: "ASC" },
+  { property: "playerId", direction: "ASC" },
+];
+
+// Every row of a report, a page at a time, deduplicated by player.
+async function fetchAllRows(cayenneExp, aggregate) {
+  const page = (start) => fetchNhlPage({ cayenneExp, aggregate, sortClauses: byPoints, start, limit: NHL_PAGE_SIZE });
+  const first = await page(0);
+  const starts = [];
+  for (let s = NHL_PAGE_SIZE; s < first.total; s += NHL_PAGE_SIZE) starts.push(s);
+  const rest = await Promise.all(starts.map(page));
+  const rows = [...new Map([first, ...rest].flatMap((b) => b.data).map((p) => [p.playerId, p])).values()];
+  if (rows.length !== first.total) throw new Error(`stats API returned ${rows.length} of ${first.total} players`);
+  return rows;
+}
+
+// Season totals from games before `before`. The date-range report has no
+// team column, which the site needs (telling same-named players apart, team
+// logos), so each player's teams are taken from the season report. About 18
+// NHL requests, under Cloudflare's 50 a request; the site asks for the result
+// in nine pages at once, so one computation per (season, date) is shared
+// between them for as long as the edge cache would keep a page.
+const beforeTotals = new Map(); // "season|before" -> { at, rows: Promise }
+async function totalsBefore(season, before) {
+  const key = `${season}|${before}`;
+  const kept = beforeTotals.get(key);
+  if (kept && Date.now() - kept.at < CURRENT_PLAYERS_CACHE_TTL * 1000) return kept.rows;
+  const rows = Promise.all([
+    fetchAllRows(beforeClause(season, before), true),
+    fetchAllRows(seasonClause(season), false),
+  ]).then(([totals, seasonRows]) => {
+    const teams = new Map(seasonRows.map((p) => [p.playerId, p.teamAbbrevs]));
+    return totals.map((p) => ({ ...p, teamAbbrevs: teams.get(p.playerId) || "" }));
+  });
+  beforeTotals.set(key, { at: Date.now(), rows });
+  rows.catch(() => beforeTotals.delete(key)); // a failure isn't remembered
+  if (beforeTotals.size > 20) beforeTotals.delete(beforeTotals.keys().next().value);
+  return rows;
+}
+
+async function fetchPlayers({ season, limit, start, search, maxPoints, before, sortProp, sortDir }) {
+  let cayenneExp = seasonClause(season);
+  if (search && !before) {
+    // Strip quotes/backslashes so user input can't break out of the
+    // NHL API's cayenneExp query string.
+    const safeSearch = search.replace(/["\\]/g, "");
+    cayenneExp += ` and skaterFullName likeIgnoreCase "%${safeSearch}%"`;
+  }
+  const sortProperty = SORT_FIELDS[sortProp] || "points";
+  const sortDirection = sortDir === "ASC" ? "ASC" : "DESC";
+
+  // What the NHL sorts and filters itself: one page through.
+  // A key no two players share comes last, so the pages a client asks for
+  // one at a time can never overlap or leave gaps.
+  if (!before && sortProperty !== "skaterFullName" && maxPoints === null) {
+    const sortClauses = [{ property: sortProperty, direction: sortDirection }];
+    if (sortProperty !== "points") sortClauses.push({ property: "points", direction: "DESC" });
+    sortClauses.push({ property: "playerId", direction: "ASC" });
+    return fetchNhlPage({ cayenneExp, aggregate: false, sortClauses, start, limit });
+  }
+
+  // Anything else — totals before a date, a name sort, a points cap — is
+  // worked out here from every matching row (about nine pages a season).
+  let rows = before ? await totalsBefore(season, before) : await fetchAllRows(cayenneExp, false);
+  if (maxPoints !== null) rows = rows.filter((p) => p.points <= maxPoints);
+  rows = rows.slice();
+  const dir = sortDirection === "ASC" ? 1 : -1;
+  const key = (p) => p[sortProperty];
+  rows.sort((a, b) => {
+    const x = key(a), y = key(b);
+    const primary = typeof x === "string" || typeof y === "string"
+      ? String(x ?? "").localeCompare(String(y ?? ""))
+      : (x ?? 0) - (y ?? 0);
+    return dir * primary || b.points - a.points || a.playerId - b.playerId;
+  });
+  return { data: rows.slice(start, start + limit), total: rows.length };
 }
 
 async function handlePlayers(url) {
@@ -136,8 +222,8 @@ async function handlePlayers(url) {
     const data = await fetchPlayers({ season, limit, start, search, maxPoints, before, sortProp, sortDir });
     return jsonResponse({
       season,
-      players: data.data || [],
-      total: data.total || 0,
+      players: data.data,
+      total: data.total,
       start,
       limit,
     }, 200, cacheSeconds);

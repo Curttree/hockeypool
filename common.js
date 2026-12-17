@@ -363,15 +363,16 @@ async function fetchSeasonTotals(season, before) {
 // Every skater matching `filters` (season, and optionally before=YYYY-MM-DD),
 // fetched a page at a time — the NHL's stats API caps a request at 100 rows.
 // The first page says how many there are in all; the rest are fetched
-// together. Ordered by name (then points, then the Worker's own id tiebreak) so
-// the pages tile exactly, and a player who still came back twice or not at
-// all is caught by the count check below: the whole fetch is tried once more,
-// then fails loudly rather than score anyone from a partial roster.
+// together. Ordered by points (then the Worker's own id tiebreak — the NHL
+// no longer sorts by name) so the pages tile exactly, and a player who still
+// came back twice or not at all is caught by the count check below: the
+// whole fetch is tried once more, then fails loudly rather than score anyone
+// from a partial roster.
 const PLAYERS_PAGE_SIZE = 100;
 
 async function fetchPlayersPaged(filters, attempt = 1) {
   const page = async (start) => {
-    const params = new URLSearchParams({ ...filters, limit: PLAYERS_PAGE_SIZE, start, sort: "player", dir: "ASC" });
+    const params = new URLSearchParams({ ...filters, limit: PLAYERS_PAGE_SIZE, start, sort: "p", dir: "DESC" });
     const body = await fetch(`${API_BASE}/api/players?${params}`).then((r) => r.json());
     if (!Array.isArray(body.players)) throw new Error(body.error || "No players in the response");
     return body;

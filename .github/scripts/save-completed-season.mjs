@@ -5,7 +5,7 @@
 // page load. A finished season never changes, so this only ever writes a
 // file once — the first run after a season wraps up.
 import { existsSync, writeFileSync, mkdirSync } from "fs";
-import { fetchAllSkaters } from "./nhl-skaters.mjs";
+import { fetchAllSkaters, seasonQuery } from "./nhl-skaters.mjs";
 
 // Same fields common.js keeps (SEASON_FILE_FIELDS).
 const FIELDS = ["playerId", "skaterFullName", "lastName", "teamAbbrevs", "positionCode", "gamesPlayed", "goals", "assists", "points"];
@@ -25,7 +25,7 @@ if (existsSync(path)) {
   process.exit(0);
 }
 
-const { total, rows } = await fetchAllSkaters({ cayenneExp: `gameTypeId=2 and seasonId=${season}` });
+const { total, rows } = await fetchAllSkaters(seasonQuery(season));
 const players = rows.map((p) => Object.fromEntries(FIELDS.map((k) => [k, p[k]])));
 // A partial or empty response would be saved forever, so refuse it.
 if (players.length < 500 || players.length !== total) {
