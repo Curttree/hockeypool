@@ -90,7 +90,7 @@ const TEAMS_BY_SEASON = {
         players: ["Nick Suzuki", "Kyle Connor", "Jake Guentzel", "Mitch Marner", "Jack Hughes", "Connor Bedard", "Gabriel Vilardi",
           "Kirill Marchenko", "Ivan Demidov", "Auston Matthews", "Zach Hyman", "Nazem Kadri", "Brayden Point", "Jake Neighbours",
           "Zachary Bolduc", "Tyler Seguin", "Michael Brandsegg-Nygård", "Rafael Harvey-Pinard", "Dylan Duke", "Carson Lambos",
-          "Cutter Gauthier"
+          "Cutter Gauthier", "Matthew Tkachuk"
         ]
     },
     {
@@ -204,6 +204,14 @@ const TEAMS_BY_SEASON = {
         date: "2026-11-21",
         playerOut: { name: "Connor Bedard", points: 18, goals: 7, assists: 11 },
         playerIn: { name: "Cutter Gauthier", points: 29, goals: 21, assists: 8 },
+      },
+      // Anmol sends Zach Hyman out for Matthew Tkachuk (season totals at the
+      // time of the trade, 2026-12-17).
+      {
+        team: "Anmol",
+        date: "2026-12-17",
+        playerOut: { name: "Zach Hyman", points: 6, goals: 4, assists: 2 },
+        playerIn: { name: "Matthew Tkachuk", points: 40, goals: 8, assists: 32 },
       },
       // Jordan sends Connor Bedard out for Filip Forsberg (season totals at the
       // time of the trade, 2026-11-24).
