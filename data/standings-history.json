@@ -2606,6 +2606,39 @@
           "score": 389
         }
       ]
+    },
+    {
+      "date": "2026-12-17",
+      "standings": [
+        {
+          "team": "Rick",
+          "score": 587
+        },
+        {
+          "team": "Curtis",
+          "score": 566
+        },
+        {
+          "team": "Hannah",
+          "score": 483
+        },
+        {
+          "team": "Jordan",
+          "score": 462
+        },
+        {
+          "team": "Anmol",
+          "score": 434
+        },
+        {
+          "team": "Luke",
+          "score": 403
+        },
+        {
+          "team": "Gayle",
+          "score": 397
+        }
+      ]
     }
   ]
 }
