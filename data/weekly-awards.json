@@ -1180,6 +1180,113 @@
           "pointsOut": 0
         }
       }
+    },
+    {
+      "week": 12,
+      "weekStart": "2026-12-13",
+      "weekEnd": "2026-12-19",
+      "awards": {
+        "teamOfWeek": {
+          "teams": [
+            "Rick"
+          ],
+          "points": 44,
+          "next": [
+            {
+              "team": "Curtis",
+              "points": 41
+            },
+            {
+              "team": "Luke",
+              "points": 37
+            }
+          ]
+        },
+        "playerOfWeek": {
+          "winners": [
+            {
+              "player": "Leon Draisaitl",
+              "team": "Curtis",
+              "id": 8477934
+            },
+            {
+              "player": "Leon Draisaitl",
+              "team": "Jordan",
+              "id": 8477934
+            },
+            {
+              "player": "Leon Draisaitl",
+              "team": "Luke",
+              "id": 8477934
+            },
+            {
+              "player": "Leon Draisaitl",
+              "team": "Rick",
+              "id": 8477934
+            }
+          ],
+          "points": 7,
+          "goals": 2,
+          "assists": 5,
+          "next": [
+            {
+              "player": "Connor McDavid",
+              "team": "Curtis",
+              "value": 6
+            },
+            {
+              "player": "Brayden Point",
+              "team": "Anmol",
+              "value": 6
+            }
+          ]
+        },
+        "bargainBin": {
+          "winners": [
+            {
+              "player": "Matvei Gridin",
+              "team": "Luke",
+              "id": 8484860
+            }
+          ],
+          "points": 3,
+          "cost": 20,
+          "next": [
+            {
+              "player": "Brayden Point",
+              "team": "Anmol",
+              "value": 6
+            },
+            {
+              "player": "Josh Norris",
+              "team": "Rick",
+              "value": 3
+            }
+          ]
+        },
+        "capAnchor": {
+          "winners": [
+            {
+              "player": "Mark Scheifele",
+              "team": "Luke",
+              "id": 8476460
+            }
+          ],
+          "points": 0,
+          "cost": 103,
+          "games": 2
+        },
+        "tradeOfWeek": {
+          "team": "Anmol",
+          "date": "2026-12-17",
+          "playerIn": "Matthew Tkachuk",
+          "idIn": 8479314,
+          "playerOut": "Zach Hyman",
+          "idOut": 8475786,
+          "pointsIn": 2,
+          "pointsOut": 0
+        }
+      }
     }
   ]
 }
