@@ -133,7 +133,8 @@ const TEAMS_BY_SEASON = {
         logo: "images/rick.png",
         players:["Leon Draisaitl", "Kirill Kaprizov", "William Nylander", "Jack Hughes", "Mikko Rantanen", "Robert Thomas", "Sam Reinhart", "Brady Tkachuk", "Auston Matthews",
         "Zach Hyman", "Jimmy Snuggerud", "Brayden Point", "Jordan Kyrou", "Matthew Tkachuk", "Josh Norris", "Gabe Perreault", "Pierre-Luc Dubois",
-        "Tyler Seguin", "Porter Martone", "Ilya Protas", "Vasily Podkolzin"]
+        "Tyler Seguin", "Porter Martone", "Ilya Protas", "Vasily Podkolzin",
+        "Kyle Connor"]
     }
     ],
     trades: [
@@ -245,6 +246,14 @@ const TEAMS_BY_SEASON = {
         date: "2026-12-07",
         playerOut: { name: "Connor Bedard", points: 18, goals: 7, assists: 11 },
         playerIn: { name: "Mark Scheifele", points: 37, goals: 10, assists: 27 },
+      },
+      // Rick sends Mikko Rantanen (injured) out for Kyle Connor (season totals
+      // at the time of the trade, 2026-12-27).
+      {
+        team: "Rick",
+        date: "2026-12-27",
+        playerOut: { name: "Mikko Rantanen", points: 42, goals: 17, assists: 25 },
+        playerIn: { name: "Kyle Connor", points: 48, goals: 27, assists: 21 },
       },
     ],
     tradeDeadline: "2027-03-01T15:00:00-05:00",
