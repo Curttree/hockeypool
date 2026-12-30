@@ -230,6 +230,12 @@ schedule API itself, and games do get postponed, so it's re-read daily.
 It's best effort: if that step fails the last good file stays in place,
 and if the file's missing, Projected shows just the real lines.
 
+Each team's projected final total is listed to the right of the chart,
+joined to the end of its line. Totals can be only a few points apart, so
+the labels are pushed apart to stay readable rather than sitting exactly
+at the line ends. On a phone they show just the number, and a label is
+hidden while its line's end is zoomed or panned out of view.
+
 ## Weekly awards
 
 The Awards page (`awards.html` / `awards.js`, "Awards" in the title bar

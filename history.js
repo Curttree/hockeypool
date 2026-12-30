@@ -738,13 +738,107 @@ const tradeDeadlinePlugin = {
     ctx.lineTo(x, bottom);
     ctx.stroke();
     ctx.setLineDash([]);
-    // The label sits on whichever side of the line has room.
+    // The label sits on whichever side of the line has room (with some to
+    // spare: projected lines end near the right edge, often up at the top).
     ctx.font = "600 11px sans-serif";
     ctx.fillStyle = DEADLINE_COLOR;
     ctx.textBaseline = "top";
-    const flip = x + 8 + ctx.measureText(opts.label).width > right;
+    const flip = x + 40 + ctx.measureText(opts.label).width > right;
     ctx.textAlign = flip ? "right" : "left";
     ctx.fillText(opts.label, flip ? x - 6 : x + 6, top + 4);
+    ctx.restore();
+  },
+};
+
+// Each team's projected final total, listed down the right of the chart in
+// the Projected range. Teams often finish within a few points of each other
+// (a few pixels, on this axis), so the labels don't sit right on the line
+// ends: they get a gutter of their own, are pushed apart just enough to stay
+// readable, and a thin line in the team's color ties each to its line's end.
+const PROJECTED_LABEL_HEIGHT = 16;
+const PROJECTED_LABEL_LEADER = 22; // from the plot's right edge to the text
+const PROJECTED_LABEL_FONT = "600 12px sans-serif";
+// Narrower charts than this (phones) show only the number, not the name.
+const PROJECTED_LABEL_NAME_MIN_WIDTH = 560;
+
+// Moves label centers (sorted top to bottom) apart until they're at least
+// `gap` from each other, keeping each crowded group centered on where its
+// labels want to be, and all of them between `min` and `max`.
+function spreadLabels(wanted, gap, min, max) {
+  const groups = [];
+  const place = (g) => {
+    const height = (g.count - 1) * gap;
+    g.top = Math.max(min, Math.min(max - height, g.sum / g.count - height / 2));
+  };
+  wanted.forEach((y) => {
+    let group = { sum: y, count: 1 };
+    place(group);
+    while (groups.length) {
+      const above = groups[groups.length - 1];
+      if (above.top + above.count * gap <= group.top) break;
+      groups.pop();
+      group = { sum: above.sum + group.sum, count: above.count + group.count };
+      place(group);
+    }
+    groups.push(group);
+  });
+  return groups.flatMap((g) => Array.from({ length: g.count }, (_, i) => g.top + i * gap));
+}
+
+function projectedLabelText(c, ds) {
+  const total = String(ds.data[ds.data.length - 1].y);
+  return c.width < PROJECTED_LABEL_NAME_MIN_WIDTH ? total : `${total} ${ds.teamName}`;
+}
+
+const projectedTotalsPlugin = {
+  id: "projectedTotals",
+  // Makes room for the labels, and gives it back in the other ranges.
+  beforeLayout(c) {
+    const { ctx } = c;
+    ctx.save();
+    ctx.font = PROJECTED_LABEL_FONT;
+    // Every team's, shown or not, so the plot keeps its width as teams are
+    // compared.
+    const widths = c.data.datasets.filter((ds) => ds.isProjection).map((ds) => ctx.measureText(projectedLabelText(c, ds)).width);
+    ctx.restore();
+    c.options.layout.padding = { right: widths.length ? Math.ceil(Math.max(...widths)) + PROJECTED_LABEL_LEADER : 0 };
+  },
+  afterDatasetsDraw(c) {
+    const { left, right, top, bottom } = c.chartArea;
+    const labels = [];
+    c.data.datasets.forEach((ds, i) => {
+      if (!ds.isProjection || !c.isDatasetVisible(i)) return;
+      const end = c.getDatasetMeta(i).data[ds.data.length - 1];
+      if (!end || !Number.isFinite(end.x) || !Number.isFinite(end.y)) return;
+      // Zoomed or panned away from this line's end: nothing to label.
+      if (end.x < left || end.x > right + 1 || end.y < top - 1 || end.y > bottom + 1) return;
+      labels.push({ ds, x: end.x, y: end.y });
+    });
+    if (!labels.length) return;
+    labels.sort((a, b) => a.y - b.y);
+    const half = PROJECTED_LABEL_HEIGHT / 2;
+    const centers = spreadLabels(labels.map((l) => l.y), PROJECTED_LABEL_HEIGHT, top + half, bottom - half);
+
+    const { ctx } = c;
+    const textColor = chartChromeColors().text;
+    const textX = right + PROJECTED_LABEL_LEADER;
+    ctx.save();
+    ctx.font = PROJECTED_LABEL_FONT;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 1.5;
+    labels.forEach(({ ds, x, y }, i) => {
+      ctx.globalAlpha = highlightedTeam && ds.teamName !== highlightedTeam ? 0.25 : 1;
+      ctx.strokeStyle = ds.baseColor;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(Math.max(x, right), y);
+      ctx.lineTo(textX - 8, centers[i]);
+      ctx.lineTo(textX - 4, centers[i]);
+      ctx.stroke();
+      ctx.fillStyle = textColor;
+      ctx.fillText(projectedLabelText(c, ds), textX, centers[i]);
+    });
     ctx.restore();
   },
 };
@@ -965,7 +1059,7 @@ async function renderChart(season) {
   chart = new Chart(chartCanvas, {
     type: "line",
     data: { datasets },
-    plugins: [introPlugin, tradeDeadlinePlugin, headEdgePlugin],
+    plugins: [introPlugin, tradeDeadlinePlugin, headEdgePlugin, projectedTotalsPlugin],
     options: {
       // Chart.js's own creation animation grows every point up from the
       // axis — off here (the intro replaces it, and a chart re-created
